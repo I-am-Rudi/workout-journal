@@ -16,6 +16,7 @@ export { ConfirmChoiceModal } from "./ConfirmChoiceModal";
 export { CatalogPickerModal } from "./CatalogPickerModal";
 export { CatalogBrowseModal } from "./CatalogBrowseModal";
 export { ExerciseDefinitionModal } from "./ExerciseDefinitionModal";
+export { QuickExerciseModal } from "./QuickExerciseModal";
 export { CircuitStartModal } from "./CircuitStartModal";
 export { CircuitSummaryModal } from "./CircuitSummaryModal";
 export { WorkoutHomeModal } from "./WorkoutHomeModal";

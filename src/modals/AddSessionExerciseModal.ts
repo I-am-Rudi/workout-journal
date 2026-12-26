@@ -12,6 +12,11 @@ import { CatalogExercise } from "../utils/catalogService";
 import { toTitleCase } from "../utils/titleCase";
 import { CatalogPickerModal } from "./CatalogPickerModal";
 import {
+  collectMuscleGroupOptions,
+  QuickExerciseChoice,
+  QuickExerciseModal,
+} from "./QuickExerciseModal";
+import {
   createButton,
   createHint,
   createList,
@@ -31,10 +36,14 @@ function normalizeSetType(value: string | undefined): SetType | undefined {
 }
 
 const DEFAULT_NUM_SETS = 3;
+const DEFAULT_NUM_REPS = 8;
 
 export class AddSessionExerciseModal extends Modal {
   private plugin: WorkoutTrackerPlugin;
+  /** What can be picked here: the library, narrowed by `restrictToType`. */
   private exercises: ExerciseDefinition[];
+  /** The whole library, for name clashes and the muscle groups on offer. */
+  private library: ExerciseDefinition[];
   private onAdd: (exercise: WorkoutSessionExercise) => void;
   private searchQuery = "";
   private listEl: HTMLElement;
@@ -58,6 +67,7 @@ export class AddSessionExerciseModal extends Modal {
     this.csvService = csvService;
     this.routineId = routineId;
     this.restrictToType = restrictToType;
+    this.library = exercises;
     this.exercises = restrictToType
       ? exercises.filter((exercise) => exercise.type === restrictToType)
       : exercises;
@@ -210,14 +220,42 @@ export class AddSessionExerciseModal extends Modal {
       }
     }
 
+    // Creating a name the library already has would overwrite that note's
+    // type and muscle groups, so only offer it for a genuinely new name.
+    const sameName = this.library.find(
+      (exercise) => exercise.name.toLowerCase() === query.toLowerCase()
+    );
+    if (sameName) {
+      // An exercise of the wrong type is filtered out of the list above, so
+      // say why it isn't there.
+      if (!this.exercises.includes(sameName)) {
+        createHint(
+          this.listEl,
+          `"${sameName.name}" is already in your library as a ${EXERCISE_TYPE_LABELS[sameName.type].toLowerCase()} exercise.`
+        );
+      }
+      return;
+    }
+
     createButton(this.listEl, {
       label: `Create "${query}" as new exercise`,
       variant: "ghost",
       icon: "plus",
-      onClick: () => {
-        void this.createAndAddExercise(query);
-      },
+      onClick: () => this.openQuickCreate(query),
     });
+  }
+
+  /** Asks for the type and muscle groups, then creates and adds the exercise. */
+  private openQuickCreate(name: string): void {
+    new QuickExerciseModal(this.app, {
+      name,
+      lockedType: this.restrictToType,
+      muscleGroupOptions: collectMuscleGroupOptions(
+        this.library,
+        this.plugin.catalogService.facets().targets
+      ),
+      onCreate: (choice) => this.createAndAddExercise(choice),
+    }).open();
   }
 
   private async importAndAdd(record: CatalogExercise): Promise<void> {
@@ -237,26 +275,22 @@ export class AddSessionExerciseModal extends Modal {
     }
   }
 
-  private async createAndAddExercise(name: string): Promise<void> {
-    const id = createIdFromName(name);
-    const type = this.restrictToType ?? "strength";
-    const def: ExerciseDefinition = isDurationOnly(type)
-      ? {
-          id,
-          name,
-          type,
-          muscleGroups: [],
-          defaultSets: 1,
-          defaultDuration: DEFAULT_CIRCUIT_WORK_SECONDS,
-        }
-      : {
-          id,
-          name,
-          type,
-          muscleGroups: [],
-          defaultSets: DEFAULT_NUM_SETS,
-          defaultReps: 8,
-        };
+  /**
+   * Writes the exercise note and adds the exercise here. Errors propagate, so
+   * the creation window stays open with its choices when the write fails.
+   */
+  private async createAndAddExercise(choice: QuickExerciseChoice): Promise<void> {
+    const { name, type, muscleGroups } = choice;
+    const base = { id: createIdFromName(name), name, type, muscleGroups };
+    let def: ExerciseDefinition;
+    if (isDurationOnly(type)) {
+      def = { ...base, defaultSets: 1, defaultDuration: DEFAULT_CIRCUIT_WORK_SECONDS };
+    } else if (type === "cardio") {
+      // One continuous effort; time and distance are logged when it is done.
+      def = { ...base, defaultSets: 1 };
+    } else {
+      def = { ...base, defaultSets: DEFAULT_NUM_SETS, defaultReps: DEFAULT_NUM_REPS };
+    }
     const file = await this.plugin.definitionService.createExerciseDefinition(def);
     if (file) {
       def.filePath = file.path;

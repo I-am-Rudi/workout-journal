@@ -1,5 +1,6 @@
 import { App, Modal } from "obsidian";
 import { createActionBar, createButton, markPluginModal, renderHeader } from "../utils/uiKit";
+import { ScreenWakeLock } from "../utils/screenWakeLock";
 
 export interface DurationStopwatchOptions {
   exerciseName: string;
@@ -16,7 +17,8 @@ export interface DurationStopwatchOptions {
  * A stopwatch for one duration-only set. Stopping it hands the time back to
  * the session, which writes it into the set. Closing the window any other way
  * (Esc, clicking outside) also keeps the time; only "Discard" throws it away,
- * so a stray tap can't lose a long hold.
+ * so a stray tap can't lose a long hold. While the window is open the screen
+ * stays on, so the phone can lie on the floor during a hold.
  */
 export class DurationStopwatchModal extends Modal {
   private options: DurationStopwatchOptions;
@@ -25,6 +27,7 @@ export class DurationStopwatchModal extends Modal {
   private intervalId: number | null = null;
   private targetAnnounced = false;
   private finished = false;
+  private wakeLock: ScreenWakeLock;
 
   private clockEl!: HTMLElement;
   private progressEl: HTMLElement | null = null;
@@ -33,6 +36,7 @@ export class DurationStopwatchModal extends Modal {
   constructor(app: App, options: DurationStopwatchOptions) {
     super(app);
     this.options = options;
+    this.wakeLock = new ScreenWakeLock(this.modalEl);
   }
 
   onOpen() {
@@ -79,9 +83,11 @@ export class DurationStopwatchModal extends Modal {
     this.intervalId = window.setInterval(() => this.tick(), 100);
     this.renderActions();
     this.tick();
+    this.wakeLock.acquire();
   }
 
   onClose() {
+    this.wakeLock.release();
     if (this.intervalId !== null) window.clearInterval(this.intervalId);
     this.intervalId = null;
     // Closing without choosing still counts as stopping, unless nothing was timed.

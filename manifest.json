@@ -1,7 +1,7 @@
 {
 	"id": "workout-journal",
 	"name": "Workout Journal",
-	"version": "0.2.6",
+	"version": "0.2.7",
 	"minAppVersion": "1.7.2",
 	"description": "Track your workouts, exercises, and fitness progress. Create repeatable workout templates, organize them into workout plans, and log them in interactive sessions.",
 	"author": "I-am-Rudi",

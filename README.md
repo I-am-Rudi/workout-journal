@@ -177,7 +177,8 @@ The fastest path from a fresh install to your first logged set:
 - **Ribbon icon** — the landing page: resume a session, start an empty workout,
   or pick any routine, grouped under the plan it belongs to
 - **Command palette** — everything the plugin can do, including starting a
-  session from the note you have open
+  session from the note you have open. **Workout Journal: Open dashboard**
+  opens the same landing page as the ribbon icon
 - **Settings** — manage your library, routines and plans, configure folders and
   units, and run imports
 

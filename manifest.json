@@ -3,7 +3,7 @@
 	"name": "Workout Journal",
 	"version": "0.2.6",
 	"minAppVersion": "1.7.2",
-	"description": "Track your workouts, exercises, and fitness progress. Create repeatable workout templates, structure in workout plans and log in an interactive sessions.",
+	"description": "Track your workouts, exercises, and fitness progress. Create repeatable workout templates, organize them into workout plans, and log them in interactive sessions.",
 	"author": "I-am-Rudi",
 	"authorUrl": "https://github.com/I-am-Rudi",
 	"isDesktopOnly": false

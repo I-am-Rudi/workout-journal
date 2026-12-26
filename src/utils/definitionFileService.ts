@@ -128,7 +128,7 @@ export class DefinitionFileService {
     const existing = this.app.vault.getAbstractFileByPath(path);
     const content = this.renderRoutineDefinition(def);
     if (existing instanceof TFile) {
-      await this.app.vault.modify(existing, content);
+      await this.app.vault.process(existing, () => content);
       return existing;
     }
     return this.app.vault.create(path, content);
@@ -142,7 +142,7 @@ export class DefinitionFileService {
     if (def.filePath) {
       const existingByPath = this.app.vault.getAbstractFileByPath(def.filePath);
       if (existingByPath instanceof TFile) {
-        await this.app.vault.modify(existingByPath, content);
+        await this.app.vault.process(existingByPath, () => content);
         return existingByPath;
       }
     }
@@ -154,7 +154,7 @@ export class DefinitionFileService {
     const path = `${folder}/${fileName}.md`;
     const existing = this.app.vault.getAbstractFileByPath(path);
     if (existing instanceof TFile) {
-      await this.app.vault.modify(existing, content);
+      await this.app.vault.process(existing, () => content);
       return existing;
     }
     return this.app.vault.create(path, content);
@@ -346,7 +346,7 @@ export class DefinitionFileService {
     }
 
     const content = this.renderRoutineDefinition(def);
-    await this.app.vault.modify(file, content);
+    await this.app.vault.process(file, () => content);
     return true;
   }
 

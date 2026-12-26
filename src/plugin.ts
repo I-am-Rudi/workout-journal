@@ -143,7 +143,7 @@ export default class WorkoutTrackerPlugin extends Plugin {
     );
     this.registerEvent(this.fileModifyEventRef);
 
-    const openWorkoutTypeModal = () => {
+    const openDashboard = () => {
       new WorkoutHomeModal(this.app, this).open();
     };
     let ribbonIcon: ReturnType<typeof this.addRibbonIcon> | null = null;
@@ -151,7 +151,7 @@ export default class WorkoutTrackerPlugin extends Plugin {
       ribbonIcon = this.addRibbonIcon(
         "biceps-flexed",
         "Workout Journal",
-        openWorkoutTypeModal
+        openDashboard
       );
     } catch (error) {
       console.warn(
@@ -162,7 +162,7 @@ export default class WorkoutTrackerPlugin extends Plugin {
         ribbonIcon = this.addRibbonIcon(
           "calendar",
           "Workout Journal",
-          openWorkoutTypeModal
+          openDashboard
         );
       } catch (fallbackError) {
         console.error(
@@ -196,6 +196,16 @@ export default class WorkoutTrackerPlugin extends Plugin {
       await this.attachRestoredSessionToViews();
       await this.definitionService.ensureFolders();
       await this.performanceCsvService.ensureFile();
+    });
+
+    // The palette's way in to what the ribbon icon opens. Registered first and
+    // kept the shortest name, so it leads the plugin's commands when the
+    // palette is searched for "workout journal".
+    this.addCommand({
+      id: "open-dashboard",
+      name: "Open dashboard",
+      icon: "biceps-flexed",
+      callback: openDashboard,
     });
 
     this.addCommand({
@@ -395,7 +405,7 @@ export default class WorkoutTrackerPlugin extends Plugin {
 
     this.addCommand({
       id: "import-from-strong",
-      name: "Import from strong app",
+      name: "Import from Strong app",
       callback: () => new StrongImportModal(this.app, this).open(),
     });
 

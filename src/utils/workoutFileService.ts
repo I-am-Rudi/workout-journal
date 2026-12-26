@@ -38,7 +38,7 @@ export class WorkoutFileService {
       const existingFile = this.app.vault.getAbstractFileByPath(filePath);
       if (existingFile instanceof TFile) {
         // Update existing file
-        await this.app.vault.modify(existingFile, content);
+        await this.app.vault.process(existingFile, () => content);
         new Notice(`Workout updated: ${fileName}`);
         return existingFile;
       } else {
@@ -75,7 +75,7 @@ export class WorkoutFileService {
   async updateWorkout(file: TFile, workout: Workout): Promise<boolean> {
     try {
       const content = this.generateWorkoutFileContent(workout);
-      await this.app.vault.modify(file, content);
+      await this.app.vault.process(file, () => content);
       new Notice(`Workout updated: ${file.basename}`);
       return true;
     } catch (error) {
@@ -195,7 +195,7 @@ export class WorkoutFileService {
     const content = this.generateWorkoutFileContent(workout);
     const existingFile = this.app.vault.getAbstractFileByPath(filePath);
     if (existingFile instanceof TFile) {
-      await this.app.vault.modify(existingFile, content);
+      await this.app.vault.process(existingFile, () => content);
       return existingFile;
     }
     return await this.app.vault.create(filePath, content);

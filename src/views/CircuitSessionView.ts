@@ -3,6 +3,7 @@ import WorkoutTrackerPlugin from "../plugin";
 import { CircuitStep, WorkoutSession } from "../types";
 import { ConfirmModal } from "../modals/ConfirmModal";
 import { FeedbackPlayer } from "../utils/feedbackUtils";
+import { ScreenWakeLock } from "../utils/screenWakeLock";
 import { formatSeconds } from "../utils/exerciseTypeUtils";
 import { createActionBar, createButton, createEmptyState } from "../utils/uiKit";
 import {
@@ -43,6 +44,8 @@ export class CircuitSessionView extends ItemView {
   private performedWork: Map<string, number> = new Map();
 
   private feedback = new FeedbackPlayer();
+  /** Held while the countdown runs, so the screen does not lock mid-interval. */
+  private wakeLock: ScreenWakeLock;
   private visibilityHandler: (() => void) | null = null;
 
   private countdownEl: HTMLElement | null = null;
@@ -59,6 +62,7 @@ export class CircuitSessionView extends ItemView {
   constructor(leaf: WorkspaceLeaf, plugin: WorkoutTrackerPlugin) {
     super(leaf);
     this.plugin = plugin;
+    this.wakeLock = new ScreenWakeLock(this.contentEl);
   }
 
   getViewType(): string {
@@ -93,6 +97,7 @@ export class CircuitSessionView extends ItemView {
    * cannot start counting down on its own.
    */
   setSession(session: WorkoutSession, autoStart = false): void {
+    this.stopTicking();
     this.session = session;
     this.steps = this.buildSteps(session);
     this.stepIndex = 0;
@@ -310,7 +315,9 @@ export class CircuitSessionView extends ItemView {
   }
 
   private startTicking(): void {
-    this.stopTicking();
+    // Only the interval is reset: releasing the wake lock here would drop and
+    // re-request it at every step boundary.
+    this.clearTickInterval();
     if (this.session) {
       resumeSessionTimer(this.session);
       this.plugin.persistActiveSession();
@@ -319,10 +326,16 @@ export class CircuitSessionView extends ItemView {
       () => this.tick(),
       TICK_INTERVAL_MS
     );
+    this.wakeLock.acquire();
     if (this.playPauseBtn) this.playPauseBtn.textContent = "Pause";
   }
 
   private stopTicking(): void {
+    this.clearTickInterval();
+    this.wakeLock.release();
+  }
+
+  private clearTickInterval(): void {
     if (this.tickIntervalId !== null) {
       window.clearInterval(this.tickIntervalId);
       this.tickIntervalId = null;

@@ -200,9 +200,9 @@ export class ExerciseNoteModal extends Modal {
     // left out of it: they close the modal on their own, and dropping the
     // keyboard mid-press would reflow the layout under the finger.
     pane.addEventListener("pointerdown", (event) => {
-      const target = event.target;
+      const target = event.target as Node | null;
       if (target === textarea) return;
-      if (target instanceof HTMLElement && target.closest("button")) return;
+      if (target?.instanceOf(HTMLElement) && target.closest("button")) return;
       textarea.blur();
     });
 

@@ -41,6 +41,7 @@ would want (I hope, if not feel free to open a feature request ;D):
 - Automatic fill of last performed stats.
 - Automatic rest timer
 - Session timer
+- Stopwatch for duration-only sets; the screen stays on while it is open
 - Show exercise notes, history and description
 - Add routine specific notes to exercises
 - Add a note to the workout
@@ -116,7 +117,7 @@ For those who like to do circuit training, simply change the type of the routine
 in the interface, or alternatively set the boolean property in the YAML
 frontmatter of the routine note. If you start it in an active session it will
 automatically enter it in circuit mode. All of the exercises in the routine must be
-duration-only for that.
+duration-only for that. The screen stays on while the countdown runs.
 
 This is what you are greeted with:
 <p align="center">
@@ -177,7 +178,8 @@ The fastest path from a fresh install to your first logged set:
 - **Ribbon icon** — the landing page: resume a session, start an empty workout,
   or pick any routine, grouped under the plan it belongs to
 - **Command palette** — everything the plugin can do, including starting a
-  session from the note you have open
+  session from the note you have open. **Workout Journal: Open dashboard**
+  opens the same landing page as the ribbon icon
 - **Settings** — manage your library, routines and plans, configure folders and
   units, and run imports
 

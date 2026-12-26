@@ -1,5 +1,6 @@
 import { App, Modal } from "obsidian";
 import { createActionBar, createButton, markPluginModal, renderHeader } from "../utils/uiKit";
+import { ScreenWakeLock } from "../utils/screenWakeLock";
 
 export interface DurationStopwatchOptions {
   exerciseName: string;
@@ -16,7 +17,8 @@ export interface DurationStopwatchOptions {
  * A stopwatch for one duration-only set. Stopping it hands the time back to
  * the session, which writes it into the set. Closing the window any other way
  * (Esc, clicking outside) also keeps the time; only "Discard" throws it away,
- * so a stray tap can't lose a long hold.
+ * so a stray tap can't lose a long hold. While the window is open the screen
+ * stays on, so the phone can lie on the floor during a hold.
  */
 export class DurationStopwatchModal extends Modal {
   private options: DurationStopwatchOptions;
@@ -25,6 +27,7 @@ export class DurationStopwatchModal extends Modal {
   private intervalId: number | null = null;
   private targetAnnounced = false;
   private finished = false;
+  private wakeLock: ScreenWakeLock;
 
   private clockEl!: HTMLElement;
   private progressEl: HTMLElement | null = null;
@@ -33,6 +36,7 @@ export class DurationStopwatchModal extends Modal {
   constructor(app: App, options: DurationStopwatchOptions) {
     super(app);
     this.options = options;
+    this.wakeLock = new ScreenWakeLock(this.modalEl);
   }
 
   onOpen() {
@@ -64,9 +68,10 @@ export class DurationStopwatchModal extends Modal {
     this.actionsEl = createActionBar(contentEl);
 
     // Space toggles, Enter saves. A focused button handles its own keys, so
-    // leave those alone rather than firing twice.
+    // leave those alone rather than firing twice. `instanceOf` rather than
+    // `instanceof`, which is false for a button in a popout window.
     this.modalEl.addEventListener("keydown", (evt: KeyboardEvent) => {
-      if (evt.target instanceof HTMLButtonElement) return;
+      if ((evt.target as Node | null)?.instanceOf(HTMLButtonElement)) return;
       if (evt.key === " ") {
         evt.preventDefault();
         this.toggle();
@@ -79,9 +84,11 @@ export class DurationStopwatchModal extends Modal {
     this.intervalId = window.setInterval(() => this.tick(), 100);
     this.renderActions();
     this.tick();
+    this.wakeLock.acquire();
   }
 
   onClose() {
+    this.wakeLock.release();
     if (this.intervalId !== null) window.clearInterval(this.intervalId);
     this.intervalId = null;
     // Closing without choosing still counts as stopping, unless nothing was timed.

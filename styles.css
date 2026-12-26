@@ -2486,6 +2486,59 @@ body {
     height: 13px;
 }
 
+/* ── Toggle chips (pick several from a set) ───────────────────────────── */
+
+/* Buttons, so they carry the button reset; sized for a thumb mid-set. */
+.wj-chip-toggle {
+    height: auto;
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 1px solid var(--background-modifier-border);
+    box-shadow: none;
+    background: transparent;
+    color: var(--text-normal);
+    font-size: var(--font-ui-small);
+    cursor: pointer;
+}
+
+.wj-chip-toggle:hover {
+    background: var(--background-modifier-hover);
+}
+
+.wj-chip-toggle.is-selected {
+    border-color: var(--interactive-accent);
+    background: var(--interactive-accent);
+    color: var(--text-on-accent);
+}
+
+/* ── New exercise from a session ──────────────────────────────────────── */
+
+.wj-quick-exercise-block {
+    margin: var(--wj-gap) 0;
+}
+
+.wj-quick-exercise-block .wj-section-label {
+    margin-bottom: var(--wj-gap-tight);
+}
+
+.wj-quick-exercise-block .wj-tabs,
+.wj-quick-exercise-block .wj-chip-row {
+    margin-bottom: 0;
+}
+
+/* "Duration only" is the longest label; on a phone the four share the width
+   and wrap inside their own segment rather than overflow it. */
+.wj-quick-exercise-block .wj-tab {
+    height: auto;
+    min-height: var(--wj-touch);
+    line-height: 1.2;
+}
+
+.wj-quick-exercise-locked {
+    font-size: var(--font-ui-small);
+    color: var(--text-muted);
+}
+
 /* ── Roomier surfaces ─────────────────────────────────────────────────── */
 
 /* Applied to the modal element, so the frame itself narrows. */

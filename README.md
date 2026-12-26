@@ -46,6 +46,9 @@ would want (I hope, if not feel free to open a feature request ;D):
 - Add routine specific notes to exercises
 - Add a note to the workout
 - Add new sets, exercises, switch them out or re-order via drag and drop
+- Create an exercise on the spot when neither your library nor the catalog has
+  it: pick its type (strength, cardio, reps only, duration only) and muscle
+  groups, and it is saved to your library ready to use
 - Change set type to Warmup, Myoreps or Drop Set
 - On finish you can overwrite with the changes you made or ignore and
 automatically finish unfinished sets

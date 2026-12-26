@@ -68,9 +68,10 @@ export class DurationStopwatchModal extends Modal {
     this.actionsEl = createActionBar(contentEl);
 
     // Space toggles, Enter saves. A focused button handles its own keys, so
-    // leave those alone rather than firing twice.
+    // leave those alone rather than firing twice. `instanceOf` rather than
+    // `instanceof`, which is false for a button in a popout window.
     this.modalEl.addEventListener("keydown", (evt: KeyboardEvent) => {
-      if (evt.target instanceof HTMLButtonElement) return;
+      if ((evt.target as Node | null)?.instanceOf(HTMLButtonElement)) return;
       if (evt.key === " ") {
         evt.preventDefault();
         this.toggle();

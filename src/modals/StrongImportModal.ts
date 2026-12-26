@@ -77,8 +77,8 @@ export class StrongImportModal extends Modal {
     this.workoutsFileLabel = createNote(contentEl, "No file selected", "inset");
 
     new Setting(contentEl)
-      .setName("Workouts csv")
-      .setDesc('Export your workouts from Strong: profile → settings → export data → "workouts csv"')
+      .setName("Workouts CSV")
+      .setDesc('Export your workouts from Strong: profile → settings → export data → "workouts CSV"')
       .addButton((btn) =>
         btn.setButtonText("Choose file…").onClick(() => workoutsInput.click())
       );

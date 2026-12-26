@@ -304,11 +304,11 @@ export class WorkoutTrackerSettingTab extends PluginSettingTab {
 
     new Setting(containerEl).setName("Import").setHeading();
     new Setting(containerEl)
-      .setName("Import from strong app")
-      .setDesc("Import workout history exported from the strong app (workouts.csv).")
+      .setName("Import from Strong app")
+      .setDesc("Import workout history exported from the Strong app (workouts.csv).")
       .addButton((btn) =>
         btn
-          .setButtonText("Import from strong app")
+          .setButtonText("Import from Strong app")
           .onClick(() => new StrongImportModal(this.app, this.plugin).open())
       );
 

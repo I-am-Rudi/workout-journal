@@ -405,7 +405,7 @@ export default class WorkoutTrackerPlugin extends Plugin {
 
     this.addCommand({
       id: "import-from-strong",
-      name: "Import from strong app",
+      name: "Import from Strong app",
       callback: () => new StrongImportModal(this.app, this).open(),
     });
 

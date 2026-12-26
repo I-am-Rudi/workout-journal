@@ -766,8 +766,9 @@ body {
     fill: var(--interactive-accent);
 }
 
-/* Modal sizing */
-.modal {
+/* Modal sizing — the plugin's own modals only. `:where()` keeps the
+   specificity of a bare `.modal`, so `.wj-modal-narrow` below still wins. */
+.modal:where(.wj-modal-shell) {
     max-width: 100vw;
     box-sizing: border-box;
 }

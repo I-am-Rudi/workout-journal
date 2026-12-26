@@ -1004,7 +1004,7 @@ export class WorkoutSessionView extends ItemView {
 
     const stopAutoScroll = () => {
       if (autoScrollRaf !== null) {
-        cancelAnimationFrame(autoScrollRaf);
+        window.cancelAnimationFrame(autoScrollRaf);
         autoScrollRaf = null;
       }
     };

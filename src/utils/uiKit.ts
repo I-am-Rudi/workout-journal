@@ -59,11 +59,15 @@ export interface RowParts {
  * Marks a modal as owned by the plugin.
  *
  * `wj-modal` is what switches Obsidian's default form rows over to the flat
- * treatment, so every modal that shows a `Setting` needs it.
+ * treatment, so every modal that shows a `Setting` needs it. The window around
+ * the content gets `wj-modal-shell`, so sizing rules reach the plugin's own
+ * modals without touching Obsidian's or other plugins'. Call it from `onOpen`,
+ * once the content is inside the window.
  */
 export function markPluginModal(contentEl: HTMLElement, extraClass?: string): void {
   contentEl.addClass("wj-modal");
   if (extraClass) contentEl.addClass(extraClass);
+  contentEl.closest(".modal")?.addClass("wj-modal-shell");
 }
 
 /**
@@ -145,7 +149,8 @@ export function createRow(parent: HTMLElement, options: RowOptions): RowParts {
     row.addClass("wj-row-clickable");
     row.addEventListener("click", (event) => {
       // A click on a control inside the row belongs to that control.
-      if (event.target instanceof HTMLElement && event.target.closest("button")) {
+      const target = event.target as Node | null;
+      if (target?.instanceOf(HTMLElement) && target.closest("button")) {
         return;
       }
       options.onClick?.();
